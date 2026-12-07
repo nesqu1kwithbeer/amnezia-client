@@ -7,6 +7,7 @@
 #include <algorithm>
 
 #include "../client/core/utils/protocolEnum.h"
+#include "../client/core/utils/routeModes.h"
 #include "../client/core/protocols/protocolUtils.h"
 #include "../client/core/utils/constants/configKeys.h"
 #include "../client/core/utils/constants/protocolConstants.h"
@@ -272,11 +273,15 @@ bool KillSwitch::enablePeerTraffic(const QJsonObject &configStr) {
         }
     }
 
-    for (const QJsonValue &i : configStr.value(amnezia::configKey::splitTunnelApps).toArray()) {
-        if (!i.isString()) {
-            break;
+    const bool onlyListedAppsViaVpn = configStr.value(amnezia::configKey::appSplitTunnelType).toInt()
+            == amnezia::AppsRouteMode::VpnOnlyForwardApps;
+    if (!onlyListedAppsViaVpn) {
+        for (const QJsonValue &i : configStr.value(amnezia::configKey::splitTunnelApps).toArray()) {
+            if (!i.isString()) {
+                break;
+            }
+            config.m_vpnDisabledApps.append(i.toString());
         }
-        config.m_vpnDisabledApps.append(i.toString());
     }
 
     for (auto dns : configStr.value(amnezia::configKey::allowedDnsServers).toArray()) {

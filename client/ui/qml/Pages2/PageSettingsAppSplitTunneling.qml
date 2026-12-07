@@ -113,7 +113,7 @@ PageType {
                 Layout.leftMargin: 16
                 Layout.rightMargin: 16
 
-                enabled: (Qt.platform.os === "android") && root.pageEnabled
+                enabled: root.pageEnabled
 
                 model: root.routeModes.map(function(mode) { return mode.segmentName })
                 currentIndex: root.routeModeIndex
@@ -142,17 +142,6 @@ PageType {
 
                 text: root.routeModes[modeSelector.currentIndex].name
                 color: AmneziaStyle.color.textSecondary
-            }
-
-            NotificationType {
-                Layout.fillWidth: true
-                Layout.leftMargin: 16
-                Layout.rightMargin: 16
-                Layout.bottomMargin: 24
-
-                text: qsTr("Only \"Apps from the list should not have access via VPN\" mode is available on Windows")
-
-                visible: (Qt.platform.os === "windows") && root.pageEnabled
             }
         }
 
@@ -223,15 +212,7 @@ PageType {
                 searchField.focus = false
                 PageController.showBusyIndicator(true)
 
-                if (Qt.platform.os === "windows") {
-                    var fileName = SystemController.getFileName(qsTr("Open executable file"),
-                                                                qsTr("Executable files (*.*)"))
-                    if (fileName !== "") {
-                        AppSplitTunnelingController.addApp(fileName)
-                    }
-                } else if (Qt.platform.os === "android"){
-                    installedAppDrawer.open()
-                }
+                installedAppDrawer.open()
 
                 PageController.showBusyIndicator(false)
             }

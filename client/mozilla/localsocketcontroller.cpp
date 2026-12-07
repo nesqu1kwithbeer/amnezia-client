@@ -26,6 +26,7 @@
 #include "daemon/daemonerrors.h"
 
 #include "core/utils/protocolEnum.h"
+#include "core/utils/routeModes.h"
 #include "core/protocols/protocolUtils.h"
 #include "core/utils/constants/configKeys.h"
 #include "core/utils/constants/protocolConstants.h"
@@ -246,7 +247,8 @@ void LocalSocketController::activate(const QJsonObject &rawConfig) {
 
   json.insert("excludedAddresses", jsExcludedAddresses);
 
-  json.insert("vpnDisabledApps", splitTunnelApps);
+  const bool onlyListedAppsViaVpn = appSplitTunnelType == amnezia::AppsRouteMode::VpnOnlyForwardApps;
+  json.insert(onlyListedAppsViaVpn ? "vpnOnlyApps" : "vpnDisabledApps", splitTunnelApps);
 
   json.insert("allowedDnsServers", allowedDns);
 

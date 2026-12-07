@@ -8,6 +8,10 @@
     #include "platforms/android/android_controller.h"
 #endif
 
+#ifdef Q_OS_WIN
+    #include "platforms/windows/windowsrunningapps.h"
+#endif
+
 InstalledAppsModel::InstalledAppsModel(QObject *parent) : QAbstractListModel(parent)
 {
 }
@@ -36,7 +40,7 @@ QVariant InstalledAppsModel::data(const QModelIndex &index, int role) const
         return m_installedApps.at(index.row()).toObject().value("package").toString();
     }
     case PackageNameRole: {
-        return m_installedApps.at(index.row()).toObject().value("package");
+        return m_installedApps.at(index.row()).toObject().value("package").toString();
     }
     case IsAppSelectedRole: {
         return m_selectedAppIndexes.contains(index.row());
@@ -87,6 +91,13 @@ void InstalledAppsModel::updateModel()
 
     beginResetModel();
     m_installedApps = future.result();
+    endResetModel();
+#endif
+
+#ifdef Q_OS_WIN
+    beginResetModel();
+    m_installedApps = WindowsRunningApps::list();
+    m_selectedAppIndexes.clear();
     endResetModel();
 #endif
 }

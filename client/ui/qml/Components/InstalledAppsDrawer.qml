@@ -58,11 +58,21 @@ SheetType {
 
             model: SortFilterProxyModel {
                 id: proxyInstalledAppsModel
+
+                readonly property string searchPattern: ".*" + searchField.text + ".*"
+
                 sourceModel: installedAppsModel
-                filters: RegExpFilter {
-                    roleName: "appName"
-                    pattern: ".*" + searchField.text + ".*"
-                    caseSensitivity: Qt.CaseInsensitive
+                filters: AnyOf {
+                    RegExpFilter {
+                        roleName: "appName"
+                        pattern: proxyInstalledAppsModel.searchPattern
+                        caseSensitivity: Qt.CaseInsensitive
+                    }
+                    RegExpFilter {
+                        roleName: "packageName"
+                        pattern: proxyInstalledAppsModel.searchPattern
+                        caseSensitivity: Qt.CaseInsensitive
+                    }
                 }
             }
 
@@ -94,6 +104,8 @@ SheetType {
                     Item {
                         Layout.preferredWidth: 48
                         Layout.preferredHeight: 48
+
+                        visible: Qt.platform.os === "android"
 
                         Image {
                             anchors.centerIn: parent

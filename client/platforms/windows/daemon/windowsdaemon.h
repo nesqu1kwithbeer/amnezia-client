@@ -33,6 +33,8 @@ class WindowsDaemon final : public Daemon {
 
  private:
   void monitorBackendFailure();
+  bool engageSplitTunnel(int driverInternetAdapterIndex,
+                         int driverTunnelAdapterIndex, const QStringList& apps);
 
  private:
   enum State {

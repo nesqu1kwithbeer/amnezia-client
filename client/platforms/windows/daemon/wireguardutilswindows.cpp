@@ -20,6 +20,7 @@
 
 namespace {
 Logger logger("WireguardUtilsWindows");
+constexpr ULONG LISTED_APPS_ROUTE_METRIC = 9000;
 };  // namespace
 
 std::unique_ptr<WireguardUtilsWindows> WireguardUtilsWindows::create(
@@ -89,6 +90,8 @@ QList<WireguardUtils::PeerStatus> WireguardUtilsWindows::getPeerStatus() {
 }
 
 bool WireguardUtilsWindows::addInterface(const InterfaceConfig& config) {
+  m_vpnOnlyForListedApps = !config.m_vpnOnlyApps.isEmpty();
+
   QStringList addresses;
   for (const IPAddress& ip : config.m_allowedIPAddressRanges) {
     addresses.append(ip.toString());
@@ -245,7 +248,7 @@ void WireguardUtilsWindows::buildMibForwardRow(const IPAddress& prefix,
   // Set the rest of the flags for a static route.
   entry->ValidLifetime = 0xffffffff;
   entry->PreferredLifetime = 0xffffffff;
-  entry->Metric = 0;
+  entry->Metric = m_vpnOnlyForListedApps ? LISTED_APPS_ROUTE_METRIC : 0;
   entry->Protocol = MIB_IPPROTO_NETMGMT;
   entry->Loopback = false;
   entry->AutoconfigureAddress = false;
@@ -255,7 +258,8 @@ void WireguardUtilsWindows::buildMibForwardRow(const IPAddress& prefix,
 }
 
 bool WireguardUtilsWindows::updateRoutePrefix(const IPAddress& prefix) {
-  if (m_routeMonitor && (prefix.prefixLength() == 0)) {
+  if (m_routeMonitor && !m_vpnOnlyForListedApps &&
+      (prefix.prefixLength() == 0)) {
     // If we are setting up a default route, instruct the route monitor to
     // capture traffic to all non-excluded destinations
     m_routeMonitor->setDetaultRouteCapture(true);
